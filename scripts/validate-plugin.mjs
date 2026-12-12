@@ -8,7 +8,7 @@ import { frontendRequestMethods } from "./frontend-contract.mjs";
 
 const PLUGIN_ID = "com.xsec.workspace.approvals";
 const SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
-const PLUGIN_VERSION = "2.1.0";
+const PLUGIN_VERSION = "2.1.1";
 const EXTENSION_SCHEMA_VERSION = 3;
 const BACKSLASH = "\\";
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));

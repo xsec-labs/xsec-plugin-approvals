@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "validate": "node scripts/validate-plugin.mjs",
-    "test": "node --test tests/frontend-validators.test.mjs"
+    "test": "node --test tests/frontend-validators.test.mjs tests/theme-contract.test.mjs"
   },
   "devDependencies": {
     "ajv": "8.20.0",
