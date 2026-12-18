@@ -42,25 +42,3 @@ Host revision until the full record has been received. Session changes cancel
 in-flight list and detail rendering. Approval decisions, policy evaluation and
 audit records remain under the Desktop session and capability boundary; this package has no portable MCP
 server, Skill or `agentTools` declaration.
-
-## Live Host regression
-
-Start Desktop Debug with `XSEC_DEBUG_DATA_ROOT` pointing to a disposable directory
-under the OS temporary directory. Attach this source in the plugin development
-workbench, reload it, and connect `@hypothesi/tauri-mcp-cli` to that Host.
-
-```sh
-rtk python3 scripts/approval-host-fixture.py seed "$APPROVAL_TEST_DATABASE" > /tmp/approval-host-options.json
-rtk env TAURI_MCP_CLI="$TAURI_MCP_CLI" node scripts/run-live-host.mjs /tmp/approval-host-options.json
-rtk node "$TAURI_MCP_CLI" webview-execute-js --script 'window.approvalHostRegression'
-rtk python3 scripts/approval-host-fixture.py remove "$APPROVAL_TEST_DATABASE"
-```
-
-`APPROVAL_TEST_DATABASE` is the initialized Debug Host SQLite database. Seeding
-adds 85 same-timestamp records plus one record in another session; removal only
-matches those two fixture sessions. Wait for the result to contain `passed: true`.
-The check loads the active frontend through `plugin_frontend_load`, runs it in the
-native WebView, and sends every data request through the real `plugin_frontend_rpc`.
-It covers pagination, UTF-8 detail chunks, filters, session changes, access rejection,
-explicit error recovery, remounting, and settings reads and saves. Separately open the sandbox
-workspace tool and inspect its native appearance and development logs.
