@@ -8,6 +8,11 @@
   "properties": {
     "schemaVersion": { "const": 3 },
     "displayName": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": ".*\\S.*" },
+    "displayNameI18n": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": ".*\\S.*" }
+    },
     "publisher": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": ".*\\S.*" },
     "icon": { "type": "string", "minLength": 1 },
     "engines": {
@@ -86,7 +91,7 @@
     "permissionRecord": {
       "type": "object",
       "propertyNames": {
-        "pattern": "^(?:workspace\\.project\\.read|workspace\\.project\\.write|workspace\\.session\\.read|workspace\\.session\\.write|workspace\\.composer\\.write|workspace\\.tool\\.open|pluginData\\.read|pluginData\\.write|filesystem\\.workspace\\.read|filesystem\\.workspace\\.write|network\\.request|process\\.spawn|terminal\\.shell|browser\\.control|clipboard\\.read|clipboard\\.write|notifications\\.show|secrets\\.own\\.read|secrets\\.own\\.write|agent\\.tools\\.register|mcp\\.servers\\.register|native\\.execute)(?::(?=[\\s\\S]*\\S)[\\s\\S]*)?$"
+        "pattern": "^(?:workspace\\.project\\.read|workspace\\.project\\.write|workspace\\.session\\.read|workspace\\.session\\.write|workspace\\.composer\\.write|workspace\\.tool\\.open|approvals\\.read|approvals\\.request|pluginData\\.read|pluginData\\.write|filesystem\\.workspace\\.read|filesystem\\.workspace\\.write|network\\.request|process\\.spawn|terminal\\.shell|browser\\.control|clipboard\\.read|clipboard\\.write|notifications\\.show|secrets\\.own\\.read|secrets\\.own\\.write|agent\\.tools\\.register|mcp\\.servers\\.register|native\\.execute)(?::(?=[\\s\\S]*\\S)[\\s\\S]*)?$"
       },
       "additionalProperties": { "$ref": "#/$defs/permission" }
     },
@@ -96,7 +101,7 @@
       "required": ["capability", "binding"],
       "properties": {
         "capability": {
-          "enum": ["workspace.project.read", "workspace.project.write", "workspace.session.read", "workspace.session.write", "workspace.composer.write", "workspace.tool.open", "pluginData.read", "pluginData.write", "filesystem.workspace.read", "filesystem.workspace.write", "network.request", "process.spawn", "terminal.shell", "browser.control", "clipboard.read", "clipboard.write", "notifications.show", "secrets.own.read", "secrets.own.write", "agent.tools.register", "mcp.servers.register", "native.execute"]
+          "enum": ["workspace.project.read", "workspace.project.write", "workspace.session.read", "workspace.session.write", "workspace.composer.write", "workspace.tool.open", "approvals.read", "approvals.request", "pluginData.read", "pluginData.write", "filesystem.workspace.read", "filesystem.workspace.write", "network.request", "process.spawn", "terminal.shell", "browser.control", "clipboard.read", "clipboard.write", "notifications.show", "secrets.own.read", "secrets.own.write", "agent.tools.register", "mcp.servers.register", "native.execute"]
         },
         "binding": { "enum": ["session", "context", "plugin"] }
       }
@@ -110,7 +115,7 @@
         "module": { "const": "single-esm" },
         "methods": {
           "type": "object",
-          "propertyNames": { "pattern": "^xsec\\.[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*$" },
+          "propertyNames": { "pattern": "^(?:xsec|host)\\.[a-z][a-zA-Z0-9-]*(?:\\.[a-z][a-zA-Z0-9-]*)*$" },
           "additionalProperties": { "$ref": "#/$defs/frontendRpcMethod" }
         }
       }

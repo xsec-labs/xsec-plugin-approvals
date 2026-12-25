@@ -21,11 +21,11 @@ const INTERFACE_KEYS = new Set(["displayName", "shortDescription", "longDescript
 const NAME_PATTERN = /^(?=.{1,64}$)[a-z0-9](?!.*(?:--|\.\.))[a-z0-9.-]*[a-z0-9]$|^[a-z0-9]$/;
 const ENTRYPOINT_COMPONENTS = /^[\x20-\x7e]+$/;
 const REQUIRED_RPC_METHODS = new Map([
-  ["xsec.approvals.detail", { capability: "workspace.session.read", binding: "session" }],
-  ["xsec.approvals.list", { capability: "workspace.session.read", binding: "session" }],
-  ["xsec.approvals.statistics", { capability: "workspace.session.read", binding: "session" }],
-  ["xsec.approvals.settings.get", { capability: "pluginData.read", binding: "plugin" }],
-  ["xsec.approvals.settings.set", { capability: "pluginData.write", binding: "plugin" }],
+  ["host.approvals.detail", { capability: "approvals.read", binding: "context" }],
+  ["host.approvals.list", { capability: "approvals.read", binding: "context" }],
+  ["host.approvals.statistics", { capability: "approvals.read", binding: "context" }],
+  ["host.config.get", { capability: "pluginData.read", binding: "plugin" }],
+  ["host.config.set", { capability: "pluginData.write", binding: "plugin" }],
 ]);
 const REQUIRED_ACTIVATIONS = new Map([
   ["onWorkspaceTool:approvals", "workspaceTools"],
@@ -105,7 +105,7 @@ function validateHostOnlyBoundary(extension) {
 function rangeMeetsMinimum(range, version) {
   const normalized = range.split(",").map((part) => part.trim()).join(" ");
   const minimum = semver.minVersion(normalized);
-  return minimum !== null && semver.gte(minimum, version) && semver.intersects(normalized, `>=${version} <2.0.0`);
+  return minimum !== null && semver.gte(minimum, version) && semver.intersects(normalized, `>=${version} <3.0.0`);
 }
 
 function validateFrontendApi(extension) {

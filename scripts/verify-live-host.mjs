@@ -25,7 +25,7 @@ class LiveHostCheck {
   }
   request(method, params) {
     this.requests.push({ method, params });
-    return window.__TAURI__.core.invoke("plugin_frontend_rpc", { pluginId: this.plugin.plugin_id, expectedSha256: this.bound.sha, sessionId: method.startsWith("xsec.approvals.settings.") ? undefined : this.bound.sessionId, method, params });
+    return window.__TAURI__.core.invoke("plugin_frontend_rpc", { pluginId: this.plugin.plugin_id, expectedSha256: this.bound.sha, sessionId: method.startsWith("host.config.") ? undefined : this.bound.sessionId, method, params });
   }
   settled(predicate) {
     return new Promise((resolve, reject) => {
@@ -56,7 +56,7 @@ class LiveHostCheck {
     assert(row, "Long-detail fixture must sort into page one");
     await page.openDetail(row);
     assert(page.controls.drawer.textContent.includes(options.expectedArgumentSuffix), "UTF-8 detail was truncated");
-    const detailRequests = this.requests.filter((entry) => entry.method === "xsec.approvals.detail");
+    const detailRequests = this.requests.filter((entry) => entry.method === "host.approvals.detail");
     assert(detailRequests.length > 1 && detailRequests[1].params.revision, "Detail must use revision-pinned chunks");
     page.closeDetail();
     const refresh = page.refresh({ silent: true }); const detail = page.openDetail(row); await Promise.all([refresh, detail]);
@@ -88,7 +88,7 @@ class LiveHostCheck {
     this.bound.sessionId = undefined; await page.update(this.context());
     assert(!page.state.rows && !page.controls.refresh.disabled && page.controls.status.textContent.includes("进入会话"), "Unbound session remained busy");
     this.bound.sessionId = this.options.sessionId; await page.update(this.context());
-    const foreign = this.request("xsec.approvals.detail", { requestId: this.options.foreignRequestId, offset: 0 });
+    const foreign = this.request("host.approvals.detail", { requestId: this.options.foreignRequestId, offset: 0 });
     await foreign.then(() => { throw new Error("Cross-session detail was accepted"); }, (error) => assert(String(error).length > 0, "Missing host error"));
   }
   async failures() {
