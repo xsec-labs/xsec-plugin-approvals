@@ -9,6 +9,8 @@ const WINDOW_MS = { "24h": 86_400_000, "7d": 604_800_000, "30d": 2_592_000_000 }
 const MIN_CONFIDENCE = 0;
 const MAX_CONFIDENCE = 1;
 const MIN_TIMEOUT_MS = 1_000;
+const DEFAULT_LOW_CONFIDENCE_THRESHOLD = 0.7;
+const DEFAULT_TIMEOUT_MS = 30_000;
 const AUTO_REFRESH_INTERVAL_MS = 15_000;
 const PAGE_SIZE = 40;
 const FILTER_DEBOUNCE_MS = 250;
@@ -345,10 +347,51 @@ export function validateStatistics(stats) {
   const counts = ["approval_request_count", "allowed_count", "denied_count", "manual_review_count", "bypass_count"];
   if (!isRecord(stats) || counts.some((key) => !Number.isSafeInteger(stats[key]) || stats[key] < 0) || !Number.isFinite(stats.allow_rate) || stats.allow_rate < MIN_CONFIDENCE || stats.allow_rate > MAX_CONFIDENCE) throw new Error("审批统计数据无效");
 }
+export function defaultApprovalSettings() {
+  return {
+    auto_enabled: false,
+    full_access: false,
+    allow_local_readonly: true,
+    low_confidence_threshold: DEFAULT_LOW_CONFIDENCE_THRESHOLD,
+    llm: { use_default_model: true, model: "", timeout_ms: DEFAULT_TIMEOUT_MS, temperature: 0 },
+  };
+}
+export function validateSettings(settings) {
+  if (!validSettings(settings)) throw new Error("审批设置响应无效");
+  return settings;
+}
+export function normalizeReadSettings(res) {
+  if (!isRecord(res)) return res;
+  if (res.found === false) return defaultApprovalSettings();
+  if ("value" in res) return res.value === null || res.value === undefined ? defaultApprovalSettings() : res.value;
+  return res;
+}
+export function toCanonicalSettings(input) {
+  if (validSettings(input)) return input;
+  if (!isRecord(input) || !isRecord(input.llm)) throw new Error("审批设置响应无效");
+  const model = typeof input.llm.model === "string" ? input.llm.model.trim() : "";
+  const canonical = {
+    auto_enabled: input.autoEnabled,
+    full_access: input.fullAccess,
+    allow_local_readonly: input.allowLocalReadonly,
+    low_confidence_threshold: input.lowConfidenceThreshold,
+    llm: {
+      use_default_model: model === "",
+      model,
+      timeout_ms: input.llm.timeoutMs,
+      temperature: isNumericSetting(input.llm.temperature) ? input.llm.temperature : 0,
+    },
+  };
+  if (!validSettings(canonical)) throw new Error("审批设置响应无效");
+  return canonical;
+}
 export function activate(host) {
   const api = { context: host.context, onTheme: (listener) => host.onTheme(listener),
-    readSettings: () => host.request("host.config.get", { key: "settings" }).then((res) => (isRecord(res) && "value" in res ? res.value : res)),
-    writeSettings: (input) => host.request("host.config.set", { key: "settings", value: input }).then(() => input),
+    readSettings: () => host.request("host.config.get", { key: "settings" }).then(normalizeReadSettings),
+    writeSettings: (input) => {
+      const canonical = toCanonicalSettings(input);
+      return host.request("host.config.set", { key: "settings", value: canonical }).then(() => canonical);
+    },
     list: (params) => host.request("host.approvals.list", params), statistics: (params) => host.request("host.approvals.statistics", params), detail: (params) => host.request("host.approvals.detail", params) };
   console.debug("approvals.activate", { surface: api.context?.kind === "settings-page" ? "settings" : "workspace" });
   return api.context?.kind === "settings-page" ? new SettingsPage(api) : new WorkspacePage(api);
