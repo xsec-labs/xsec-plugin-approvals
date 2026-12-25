@@ -3,7 +3,16 @@
 // data it renders has the shape the view depends on.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateChunk, validatePage, validateStatistics } from "../com.xsec.desktop/frontend/index.js";
+import {
+  activate,
+  defaultApprovalSettings,
+  normalizeReadSettings,
+  toCanonicalSettings,
+  validateChunk,
+  validatePage,
+  validateSettings,
+  validateStatistics,
+} from "../com.xsec.desktop/frontend/index.js";
 
 const SESSION = "session-1";
 const REVISION = "a".repeat(64);
@@ -75,4 +84,79 @@ test("validateStatistics rejects negative counts and rates above 1", () => {
   };
   assert.throws(() => validateStatistics({ ...stats, denied_count: -1 }), /统计数据无效/);
   assert.throws(() => validateStatistics({ ...stats, allow_rate: 1.5 }), /统计数据无效/);
+});
+
+test("settings read/save/reload round-trip handles empty config and camelCase form payloads", async () => {
+  const store = new Map();
+  const requests = [];
+  const host = {
+    context: { kind: "settings-page" },
+    onTheme: () => ({ dispose() {} }),
+    async request(method, params) {
+      requests.push({ method, params });
+      if (method === "host.config.get") {
+        if (!store.has(params.key)) return { found: false };
+        return { found: true, value: store.get(params.key) };
+      }
+      if (method === "host.config.set") {
+        store.set(params.key, params.value);
+        return { ok: true };
+      }
+      throw new Error(`unexpected method: ${method}`);
+    },
+  };
+
+  const page = activate(host);
+
+  // 1. Empty initial load ({ found: false }) returns canonical defaults
+  const initial = await page.readSettings();
+  assert.deepEqual(validateSettings(initial), defaultApprovalSettings());
+  assert.equal(initial.llm.use_default_model, true);
+
+  // 2. Null stored value ({ found: true, value: null }) also returns canonical defaults
+  store.set("settings", null);
+  const fromNull = await page.readSettings();
+  assert.deepEqual(validateSettings(fromNull), defaultApprovalSettings());
+
+  // 3. Save converts camelCase form input to canonical snake_case and persists it
+  const saved = await page.writeSettings({
+    autoEnabled: true,
+    fullAccess: false,
+    allowLocalReadonly: true,
+    lowConfidenceThreshold: 0.85,
+    llm: { model: "gpt-4.1", timeoutMs: 15_000, temperature: 0 },
+    fullAccessAcknowledged: false,
+  });
+  assert.equal(validateSettings(saved), saved);
+  assert.equal(saved.auto_enabled, true);
+  assert.equal(saved.low_confidence_threshold, 0.85);
+  assert.deepEqual(saved.llm, {
+    use_default_model: false,
+    model: "gpt-4.1",
+    timeout_ms: 15_000,
+    temperature: 0,
+  });
+
+  // 4. Reload returns the persisted canonical snake_case object and passes validation
+  const reloaded = await page.readSettings();
+  assert.deepEqual(validateSettings(reloaded), saved);
+
+  // 5. Saving with empty model sets use_default_model: true
+  const defaultModelSaved = await page.writeSettings({
+    autoEnabled: false,
+    fullAccess: false,
+    allowLocalReadonly: false,
+    lowConfidenceThreshold: 0.5,
+    llm: { model: "   ", timeoutMs: 20_000, temperature: 0 },
+    fullAccessAcknowledged: false,
+  });
+  assert.equal(defaultModelSaved.llm.use_default_model, true);
+  assert.equal(defaultModelSaved.llm.model, "");
+  assert.deepEqual(validateSettings(await page.readSettings()), defaultModelSaved);
+
+  // 6. Malformed stored value still fails validation (fail-fast)
+  assert.throws(() => validateSettings(normalizeReadSettings({ found: true, value: { bad: true } })), /审批设置响应无效/);
+  assert.throws(() => toCanonicalSettings({ autoEnabled: "yes" }), /审批设置响应无效/);
+  assert.ok(requests.some((r) => r.method === "host.config.get"));
+  assert.ok(requests.some((r) => r.method === "host.config.set"));
 });
