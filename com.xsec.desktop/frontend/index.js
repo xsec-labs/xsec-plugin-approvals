@@ -347,8 +347,9 @@ export function validateStatistics(stats) {
 }
 export function activate(host) {
   const api = { context: host.context, onTheme: (listener) => host.onTheme(listener),
-    readSettings: () => host.request("xsec.approvals.settings.get", {}), writeSettings: (input) => host.request("xsec.approvals.settings.set", input),
-    list: (params) => host.request("xsec.approvals.list", params), statistics: (params) => host.request("xsec.approvals.statistics", params), detail: (params) => host.request("xsec.approvals.detail", params) };
+    readSettings: () => host.request("host.config.get", { key: "settings" }).then((res) => (isRecord(res) && "value" in res ? res.value : res)),
+    writeSettings: (input) => host.request("host.config.set", { key: "settings", value: input }).then(() => input),
+    list: (params) => host.request("host.approvals.list", params), statistics: (params) => host.request("host.approvals.statistics", params), detail: (params) => host.request("host.approvals.detail", params) };
   console.debug("approvals.activate", { surface: api.context?.kind === "settings-page" ? "settings" : "workspace" });
   return api.context?.kind === "settings-page" ? new SettingsPage(api) : new WorkspacePage(api);
 }

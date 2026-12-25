@@ -1,6 +1,6 @@
 import { parse } from "acorn";
 
-const RPC_METHOD_PATTERN = /^xsec\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/;
+const RPC_METHOD_PATTERN = /^host\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/;
 
 function fail(message) {
   throw new Error(message);
