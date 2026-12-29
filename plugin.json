@@ -1,29 +1,92 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "com.xsec.workspace.approvals",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "XSEC session approval workspace tool",
-  "author": { "name": "XSEC" },
+  "author": {
+    "name": "XSEC"
+  },
   "license": "MIT",
-  "extensions": { "com.xsec.desktop": {
-    "schemaVersion": 3, "displayName": "审批记录", "displayNameI18n": { "en": "Approvals", "zh-CN": "审批记录" }, "publisher": "XSEC", "icon": "clipboard-check",
-    "engines": { "xsec": ">=0.1.0", "pluginApi": "^2.0.0" },
-    "entrypoints": { "frontend": "./com.xsec.desktop/frontend/index.js" },
-    "activationEvents": ["onWorkspaceTool:approvals", "onSettingsPage:approvals"],
-    "permissions": { "approvals.read": {}, "pluginData.read": {}, "pluginData.write": {}, "workspace.session.read": {} },
-    "frontendApi": { "version": 2, "module": "single-esm", "methods": {
-      "host.approvals.detail": { "capability": "approvals.read", "binding": "context" },
-      "host.approvals.list": { "capability": "approvals.read", "binding": "context" },
-      "host.approvals.statistics": { "capability": "approvals.read", "binding": "context" },
-      "host.config.get": { "capability": "pluginData.read", "binding": "plugin" },
-      "host.config.set": { "capability": "pluginData.write", "binding": "plugin" }
-    } },
-    "contributes": { "workspaceTools": { "approvals": {
-      "title": "审批记录", "icon": "clipboard-check", "scope": "session", "launchable": true,
-      "policy": "singleton", "surface": "standard", "retain": "active", "preferredBottomHeight": 340,
-      "surfaces": ["interactive-dock", "batch-observe"]
-    } }, "settingsPages": {
-      "approvals": { "title": "审批记录", "group": "plugins", "page": "approvals", "icon": "clipboard-check", "order": 130 }
-    } }
-  } }
+  "extensions": {
+    "com.xsec.desktop": {
+      "schemaVersion": 3,
+      "displayName": "审批记录",
+      "displayNameI18n": {
+        "en": "Approvals",
+        "zh-CN": "审批记录"
+      },
+      "publisher": "XSEC",
+      "icon": "./assets/icon.png",
+      "engines": {
+        "xsec": ">=0.1.0",
+        "pluginApi": "^2.3.0"
+      },
+      "entrypoints": {
+        "frontend": "./com.xsec.desktop/frontend/index.js"
+      },
+      "activationEvents": [
+        "onWorkspaceTool:approvals",
+        "onSettingsPage:approvals"
+      ],
+      "permissions": {
+        "approvals.read": {},
+        "pluginData.read": {},
+        "pluginData.write": {},
+        "workspace.session.read": {}
+      },
+      "frontendApi": {
+        "version": 2,
+        "module": "single-esm",
+        "methods": {
+          "host.approvals.detail": {
+            "capability": "approvals.read",
+            "binding": "context"
+          },
+          "host.approvals.list": {
+            "capability": "approvals.read",
+            "binding": "context"
+          },
+          "host.approvals.statistics": {
+            "capability": "approvals.read",
+            "binding": "context"
+          },
+          "host.config.get": {
+            "capability": "pluginData.read",
+            "binding": "plugin"
+          },
+          "host.config.set": {
+            "capability": "pluginData.write",
+            "binding": "plugin"
+          }
+        }
+      },
+      "contributes": {
+        "workspaceTools": {
+          "approvals": {
+            "title": "审批记录",
+            "icon": "./assets/icon.png",
+            "scope": "session",
+            "launchable": true,
+            "policy": "singleton",
+            "surface": "standard",
+            "retain": "active",
+            "preferredBottomHeight": 340,
+            "surfaces": [
+              "interactive-dock",
+              "batch-observe"
+            ]
+          }
+        },
+        "settingsPages": {
+          "approvals": {
+            "title": "审批记录",
+            "group": "plugins",
+            "page": "approvals",
+            "icon": "./assets/icon.png",
+            "order": 130
+          }
+        }
+      }
+    }
+  }
 }
